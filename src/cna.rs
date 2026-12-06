@@ -9,8 +9,8 @@ use ndarray::{Array2, Axis, Zip};
 ///
 /// Columns are processed in parallel with rayon.
 ///
-/// Returns two boolean arrays of the same shape as `smoothed`: `gains` and
-/// `losses`. A cell may be flagged in at most one of the two arrays.
+/// Returns the boolean arrays `gains` and `losses`, each of the same shape as
+/// `smoothed`. A cell is flagged in at most one of the two arrays.
 pub fn find_cnas(smoothed: &Array2<f64>, z_score_threshold: f64) -> (Array2<bool>, Array2<bool>) {
     let shape = smoothed.dim();
     let mut gains = Array2::<bool>::from_elem(shape, false);

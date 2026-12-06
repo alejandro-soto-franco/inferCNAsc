@@ -12,8 +12,8 @@ Quick start (Python):
     cnas = inferrer.cna_df()
     icplot.cna_matrix(inferrer)
 
-Quick start (Rust): add infercnasc = "0.1" to Cargo.toml. No feature flags
-are needed for the pure Rust API.
+Quick start (Rust): add infercnasc = "0.2" to Cargo.toml. The Rust API needs
+no feature flags.
 """
 from infercnasc.inferrer import CNAInferrer
 from infercnasc.io import annotate_genes, parse_simulated

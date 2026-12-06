@@ -9,9 +9,9 @@ use rayon::prelude::*;
 /// chromosome containing gene `g`. Genes on adjacent chromosomes never
 /// contribute to the window.
 ///
-/// The input matrix must be pre-sorted by `(chrom, start)` with columns
-/// matching the order of entries in `chroms`. This is enforced by the Python
-/// `fit()` method before calling into Rust.
+/// The input matrix must be sorted by `(chrom, start)` with columns matching
+/// the order of entries in `chroms`. The Python `fit()` method enforces this
+/// before calling into Rust.
 ///
 /// # Errors
 /// Returns `InferError::EmptyMatrix` if either dimension is zero.
@@ -99,7 +99,7 @@ mod tests {
         // 2 cells, 4 genes: chr1 has genes 0-1 (values 10, 20),
         // chr2 has genes 2-3 (values 1, 2).
         // With window_size=4, gene 2 should only average over chr2 genes,
-        // so result for cell 0, gene 2 should be (1+2)/2 = 1.5, not (20+1+2)/3.
+        // so the result for cell 0, gene 2 is (1+2)/2 = 1.5.
         let expr = array![[10.0_f64, 20.0, 1.0, 2.0], [10.0, 20.0, 1.0, 2.0],];
         let chroms = vec!["1", "1", "2", "2"];
         let result = smooth_expression(&expr, &chroms, 4).unwrap();
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn single_gene_single_chrom_identity() {
-        // A single gene has no neighbors; the window contains only itself.
+        // A single gene has no neighbours and its window contains only itself.
         let expr = array![[7.0_f64], [3.0]];
         let chroms = vec!["1"];
         let result = smooth_expression(&expr, &chroms, 5).unwrap();

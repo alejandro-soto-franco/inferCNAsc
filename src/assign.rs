@@ -20,17 +20,17 @@ pub struct CnaRecord {
     pub label: String,
 }
 
-/// Assigns detected CNAs to individual cells using a run-length merge strategy.
+/// Assigns detected CNAs to individual cells with a run-length merge.
 ///
 /// For each cell and each CNA type (gain, loss), the function scans the boolean
 /// array gene by gene. Consecutive flagged genes on the same chromosome form a
 /// run. A run is emitted as a `CnaRecord` when it ends (by an unflagged gene or
-/// a chromosome boundary) and its length meets `min_region_size`. This step
-/// replaces the separate `group_cnas` grouping pass from the Python prototype.
+/// a chromosome boundary) and its length meets `min_region_size`.
 ///
-/// The inputs must be pre-sorted by `(chrom, start)` (enforced by `fit()`).
-/// Cells are processed in parallel with rayon; output order is deterministic
-/// (cells ascending, gains before losses, genomic position ascending).
+/// The inputs must be sorted by `(chrom, start)`, which `fit()` enforces.
+/// Cells are processed in parallel with rayon. The output order is
+/// deterministic: cells ascending, gains before losses, genomic position
+/// ascending.
 pub fn assign_cnas_to_cells(
     gains: &Array2<bool>,
     losses: &Array2<bool>,

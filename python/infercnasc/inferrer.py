@@ -1,9 +1,8 @@
 """
 CNAInferrer: sklearn-style interface for copy number alteration inference.
 
-The heavy computation (smoothing, z-scoring, cell assignment) runs in the
-Rust core via `infercnasc._core`. The Python layer handles data preparation,
-AnnData adaptation, and evaluation.
+Smoothing, z-scoring and cell assignment run in the Rust core, `infercnasc._core`.
+The Python layer prepares the data, adapts AnnData and evaluates results.
 """
 from __future__ import annotations
 
@@ -62,8 +61,8 @@ class CNAInferrer:
         adata:
             AnnData object with cells as rows and genes as columns.
         **kwargs:
-            Passed to the CNAInferrer constructor (window_size, z_score_threshold,
-            min_region_size).
+            Keyword arguments for the CNAInferrer constructor (window_size,
+            z_score_threshold, min_region_size).
         """
         from infercnasc.anndata import extract_from_anndata
 
@@ -80,14 +79,14 @@ class CNAInferrer:
         Parameters
         ----------
         expression:
-            Shape (n_cells, n_genes), dtype float64. Raw or normalized counts.
+            Shape (n_cells, n_genes), dtype float64. Raw or normalised counts.
         gene_info:
             DataFrame with columns: gene, chrom, start, end. One row per gene,
             parallel to columns of `expression`.
 
         Returns
         -------
-        self, for method chaining.
+        The fitted inferrer, for method chaining.
         """
         valid = gene_info[["chrom", "start", "end"]].notna().all(axis=1)
         gene_info = gene_info[valid].copy()
@@ -107,8 +106,8 @@ class CNAInferrer:
 
         self._smoothed = _core.smooth_expression(expression, chroms, self.window_size)
         gains_raw, losses_raw = _core.find_cnas(self._smoothed, self.z_score_threshold)
-        # pyo3-numpy maps Rust `bool` to numpy uint8; reinterpret as bool_
-        # with a zero-copy view for user-facing attributes.
+        # The core returns uint8 arrays; a zero-copy view gives the bool_
+        # attributes users see.
         self._gains = gains_raw.view(np.bool_)
         self._losses = losses_raw.view(np.bool_)
         raw_records = _core.assign_cnas_to_cells(
@@ -156,8 +155,8 @@ class CNAInferrer:
         """Compare inferred CNAs to a known ground-truth DataFrame.
 
         Matching is any-overlap on genomic coordinates within the same
-        chromosome and label. Runs in O(n_inferred + n_truth) for the common
-        case via a chrom+label-indexed bucket sweep, not O(n x m).
+        chromosome and label. A chrom+label-indexed bucket sweep gives
+        O(n_inferred + n_truth) time in the common case.
 
         Parameters
         ----------

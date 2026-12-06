@@ -8,13 +8,13 @@
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](Cargo.toml)
 
 Copy number alteration (CNA) inference from single-cell RNA-seq data. A Rust
-core with optional Python bindings via PyO3.
+core with optional Python bindings through PyO3.
 
 The pipeline is a chromosome-aware sliding-window smoother, per-gene z-score
 thresholding, and a parallel run-length merge that assembles per-cell CNA
-regions. The Rust core is parallelized over genes (smoothing, z-scoring) and
-over cells (region assembly) with `rayon`; the Python layer handles AnnData
-adaptation, Ensembl annotation lookup, evaluation, and plotting.
+regions. The Rust core runs over genes (smoothing, z-scoring) and over cells
+(region assembly) in parallel with `rayon`. The Python layer adapts AnnData,
+looks up Ensembl annotations, evaluates results and plots them.
 
 ## Installation
 
@@ -22,8 +22,9 @@ adaptation, Ensembl annotation lookup, evaluation, and plotting.
 pip install infercnasc
 ```
 
-Wheels are built for Linux x86_64/aarch64, macOS universal2, and Windows x86_64
-against Python's abi3-py310 stable ABI. A single wheel serves Python 3.10+.
+Wheels are built for Linux x86_64/aarch64, macOS universal2 and Windows x86_64
+against the abi3-py310 stable ABI of Python. One wheel serves Python 3.10 and
+later.
 
 For the Rust API:
 
@@ -52,10 +53,9 @@ icplot.cna_matrix(inferrer)
 `infercnasc.io.annotate_genes(gene_ids)` fetches these from Ensembl with a
 local `requests-cache` backing store.
 
-Sparse `AnnData.X` is supported natively. Coordinate-annotation filtering
-runs on the sparse matrix first. The eventual dense materialization is
-limited to genes that remain after annotation; this avoids the standard scRNA
-memory blow-up of an unconditional `.toarray()`.
+Sparse `AnnData.X` is supported. Coordinate-annotation filtering runs on the
+sparse matrix first, and the dense matrix is built only for the genes that
+remain after annotation.
 
 ## Rust
 
@@ -74,27 +74,24 @@ let cnas = assign_cnas_to_cells(
 
 ## Pipeline
 
-1. Gene annotation. Gene identifiers are resolved to genomic coordinates
-   via the Ensembl REST API, with responses cached locally under the
-   platform cache directory.
-2. Smoothing. A sliding-window mean is applied along each chromosome.
-   The window resets at chromosome boundaries. Columns are processed in
-   parallel.
-3. CNA calling. Per-gene z-scores are computed across cells. Entries
-   above `+z_threshold` are flagged as gains, entries below `-z_threshold`
-   as losses. Zero-variance genes are skipped.
+1. Gene annotation. The Ensembl REST API resolves gene identifiers to genomic
+   coordinates, and responses are cached under the platform cache directory.
+2. Smoothing. A sliding-window mean runs along each chromosome and resets at
+   chromosome boundaries. Columns are processed in parallel.
+3. CNA calling. Per-gene z-scores are computed across cells. Entries above
+   `+z_threshold` are gains and entries below `-z_threshold` are losses.
+   Zero-variance genes are skipped.
 4. Region assembly. Consecutive flagged genes on the same chromosome are
    merged into `CnaRecord` regions by a parallel per-cell run-length scan.
    Runs shorter than `min_region_size` are dropped.
 
 ## Benchmarks
 
-End-to-end pipeline (smoothing + calling + region assembly) on real
-public tumor scRNA-seq data: the Tirosh 2016 oligodendroglioma dataset
-shipped with the inferCNV R package (184 cells x ~10,000 annotated
-genes). A planted-chr1-loss synthetic matrix is also run to show scaling
-at larger sizes. Single local run on a Ryzen laptop; your numbers will
-differ.
+End-to-end pipeline (smoothing, calling and region assembly) on public tumour
+scRNA-seq data: the Tirosh 2016 oligodendroglioma dataset shipped with the
+inferCNV R package (184 cells x ~10,000 annotated genes). A synthetic matrix
+with a planted chr1 loss shows scaling at larger sizes. The timings come from
+a single local run on a Ryzen laptop.
 
 | implementation                | Tirosh (184 x 10,338) | synth (2000 x 10,000) |
 |-------------------------------|----------------------:|----------------------:|
@@ -103,13 +100,12 @@ differ.
 | `infercnvpy.tl.infercnv`      |              1.134 s  |              1.95 s   |
 | pure-numpy reference          |              0.547 s  |             (skip)    |
 
-`_core` direct is the straight FFI call; `CNAInferrer.fit` adds the
-coordinate filter, DataFrame sort, and DataFrame assembly around it.
-`infercnvpy.tl.infercnv` uses a different algorithmic core (log
-fold-change on sparse windows) and is the nearest published
-Python-ecosystem comparator. The `pure-numpy reference` is a faithful
-per-chromosome cumulative-sum smoothing + z-score reimplementation used
-as an apples-to-apples control for the algorithm itself.
+`_core` direct is the plain FFI call. `CNAInferrer.fit` adds the coordinate
+filter, DataFrame sort and DataFrame assembly around it. `infercnvpy.tl.infercnv`
+uses a different algorithm (log fold-change on sparse windows) and is the
+nearest published Python comparator. The pure-numpy reference reimplements the
+per-chromosome cumulative-sum smoothing and z-score as a control for the
+algorithm itself.
 
 Reproduce:
 
@@ -127,16 +123,15 @@ metrics = inferrer.evaluate(simulated_df)
 ```
 
 Matching is any-overlap on genomic coordinates within the same chromosome
-and label. The implementation is O(n_inferred + n_truth) via a chromosome-
-and-label-indexed bucket sweep.
+and label. A chromosome-and-label-indexed bucket sweep gives O(n_inferred +
+n_truth) time.
 
 ## Acknowledgements
 
-A pre-release Python prototype predating this crate was developed with Raeann
-Kalinowski and Amy Liu as a 2025 course project at Johns Hopkins; this
-repository is a full independent rewrite and is not affiliated with that
-coursework.
+Raeann Kalinowski and Amy Liu developed a Python prototype with the author as a
+2025 course project at Johns Hopkins. This repository is an independent rewrite
+and has no affiliation with that coursework.
 
-## License
+## Licence
 
 MIT

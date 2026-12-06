@@ -1,5 +1,5 @@
 """
-Visualization functions for CNAInferrer results.
+Plots of CNAInferrer results.
 
 Each function takes a fitted CNAInferrer instance and returns a matplotlib
 Figure. Calling any function before fit() raises RuntimeError.

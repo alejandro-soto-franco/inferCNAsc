@@ -1,8 +1,8 @@
 """
-Adapter for converting AnnData objects into the array inputs expected by CNAInferrer.
+Adapter from AnnData objects to the array inputs of CNAInferrer.
 
-This module handles the AnnData-specific logic so that the Rust core and the
-CNAInferrer class remain independent of anndata.
+The AnnData-specific logic lives here, and the Rust core and the CNAInferrer
+class do not depend on anndata.
 """
 from __future__ import annotations
 
@@ -20,16 +20,15 @@ _DENSE_WARN_CELLS_X_GENES = 5e8
 
 
 def extract_from_anndata(adata: ad.AnnData) -> tuple[np.ndarray, pd.DataFrame]:
-    """Extract expression matrix and gene annotation DataFrame from an AnnData object.
+    """Extract the expression matrix and gene annotation DataFrame from an AnnData object.
 
     If `adata.var` already contains non-null `chrom`, `start`, and `end`
     columns, the Ensembl lookup is skipped. Otherwise, `annotate_genes` from
     `infercnasc.io` is called to fetch the missing annotations.
 
-    For sparse inputs, densification is performed only on the columns that
-    survive coordinate-annotation filtering, which avoids the typical scRNA
-    memory blow-up (a 95%-sparse 10k x 30k matrix is ~100 MB sparse but ~2.4
-    GB dense).
+    A sparse input is densified only in the columns that remain after
+    coordinate-annotation filtering. A 95%-sparse 10k x 30k matrix takes about
+    100 MB sparse and about 2.4 GB dense.
 
     Parameters
     ----------

@@ -2,9 +2,8 @@
 //!
 //! # Overview
 //!
-//! This crate provides a Rust-native pipeline for detecting chromosomal copy
-//! number gains and losses from scRNA-seq expression matrices. The three core
-//! functions form a sequential pipeline:
+//! This crate detects chromosomal copy number gains and losses in scRNA-seq
+//! expression matrices. Three functions run in sequence:
 //!
 //! 1. [`smooth_expression`]: applies a chromosome-aware sliding-window mean
 //!    to reduce per-gene noise.
@@ -44,9 +43,9 @@
 //!
 //! # Python bindings
 //!
-//! The optional `python` feature exposes this pipeline via PyO3. Install the
-//! Python package with `pip install infercnasc` rather than enabling this
-//! feature directly.
+//! The optional `python` feature exposes this pipeline through PyO3. Install
+//! the Python package with `pip install infercnasc`; the feature is for the
+//! package build.
 
 pub mod assign;
 pub mod cna;
@@ -91,10 +90,10 @@ fn py_smooth_expression<'py>(
 
 /// Identify copy number gains and losses via z-score thresholding.
 ///
-/// Returns a pair of numpy arrays with dtype `uint8` carrying 0/1 values. The
+/// Returns a pair of numpy arrays with dtype `uint8` and values 0 or 1. The
 /// Python layer reinterprets these as `np.bool_` with a zero-copy
-/// `.view(np.bool_)`. pyo3-numpy's Rust-`bool` ↔ numpy-`bool_` mapping is
-/// finicky across platforms, so `u8` is the portable wire dtype.
+/// `.view(np.bool_)`. The `u8` dtype crosses the FFI boundary on every
+/// platform, which the Rust-`bool` to numpy-`bool_` mapping does not.
 #[cfg(feature = "python")]
 #[pyfunction(name = "find_cnas")]
 fn py_find_cnas<'py>(
