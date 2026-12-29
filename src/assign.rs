@@ -58,9 +58,7 @@ pub fn assign_cnas_to_cells(
                         g == n_genes || (g < n_genes && !matrix[[cell, g]]) || chrom_break;
 
                     if boundary {
-                        if let Some(s) = run_start
-                            && g - s >= min_region_size
-                        {
+                        if let Some(s) = run_start.filter(|&s| g - s >= min_region_size) {
                             cell_records.push(CnaRecord {
                                 cell,
                                 chrom: chroms[s].to_string(),

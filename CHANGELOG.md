@@ -2,6 +2,8 @@
 
 ## [0.2.1]
 
+- Retain Rust 1.85 compatibility in the CNA run-length scan.
+
 - Preserve gene-column alignment after dropping incomplete genomic annotations, regardless of DataFrame index labels.
 - Reject expression matrices whose gene count differs from the annotation table.
 
