@@ -4,9 +4,16 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_verified:
+        description: "Publish the verified inferCNAsc 0.2.1 wheel"
+        required: true
+        type: boolean
 
 jobs:
   build-wheels:
+    if: github.event_name == 'push'
     strategy:
       matrix:
         include:
@@ -84,3 +91,25 @@ jobs:
           cargo publish --no-default-features
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  publish-verified-wheel:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_verified && github.repository == 'alejandro-soto-franco/inferCNAsc'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch exact verified release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/alejandro-soto-franco/inferCNAsc/git/ref/tags/infercnasc-0.2.1 --jq .object.sha)" = '2f32acab91a92be4ab65fdde32434bc1ed9f6e0d'
+          mkdir dist
+          gh release download infercnasc-0.2.1 --repo alejandro-soto-franco/inferCNAsc --pattern infercnasc-0.2.1-cp310-abi3-manylinux_2_28_x86_64.whl --dir dist
+          echo '6c0549eef85dc83d231b0169cd34925aaaf76f545af8d279bf89c365008aefb9  dist/infercnasc-0.2.1-cp310-abi3-manylinux_2_28_x86_64.whl' | sha256sum --check
+      - name: Publish exact wheel
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist
