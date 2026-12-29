@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1]
+
+- Preserve gene-column alignment after dropping incomplete genomic annotations, regardless of DataFrame index labels.
+- Reject expression matrices whose gene count differs from the annotation table.
+
 ## [0.2.0] - 2026-04-20
 
 ### Changed

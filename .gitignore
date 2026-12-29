@@ -1,6 +1,5 @@
 # Rust build artifacts
 target/
-Cargo.lock
 
 # Compiled Python extension modules (maturin/PyO3 output)
 *.so

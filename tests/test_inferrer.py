@@ -82,3 +82,22 @@ def test_from_anndata_integration():
     inferrer = CNAInferrer.from_anndata(adata, window_size=3)
     df = inferrer.cna_df()
     assert isinstance(df, pd.DataFrame)
+
+
+@pytest.mark.parametrize("index", [[0, 1, 2, 3], ["g3", "missing", "g1", "g2"], [9, 2, 9, 4]])
+def test_fit_aligns_expression_by_position_after_filter_and_sort(index):
+    expression = np.array([[30., 99., 10., 20.], [31., 98., 11., 21.]])
+    genes = pd.DataFrame({
+        "gene": ["g3", "missing", "g1", "g2"],
+        "chrom": ["1", None, "1", "1"],
+        "start": [30, None, 10, 20],
+        "end": [39, None, 19, 29],
+    }, index=index)
+    result = CNAInferrer(window_size=1).fit(expression, genes)
+    np.testing.assert_array_equal(result.smoothed_expression(), expression[:, [2, 3, 0]])
+
+
+def test_fit_rejects_misaligned_gene_axis():
+    expression, genes = make_synthetic()
+    with pytest.raises(ValueError, match="expression columns"):
+        CNAInferrer().fit(expression[:, :-1], genes)

@@ -88,11 +88,14 @@ class CNAInferrer:
         -------
         The fitted inferrer, for method chaining.
         """
+        if expression.ndim != 2 or expression.shape[1] != len(gene_info):
+            raise ValueError("expression columns must match the gene_info rows")
         valid = gene_info[["chrom", "start", "end"]].notna().all(axis=1)
-        gene_info = gene_info[valid].copy()
-        expression = expression[:, valid.values]
+        # DataFrame index values are gene metadata, not expression positions.
+        gene_info = gene_info.loc[valid].reset_index(drop=True)
+        expression = expression[:, valid.to_numpy()]
 
-        sorted_gene_info = gene_info.sort_values(["chrom", "start"])
+        sorted_gene_info = gene_info.sort_values(["chrom", "start"], kind="stable")
         sort_idx = sorted_gene_info.index.to_numpy()
         gene_info = sorted_gene_info.reset_index(drop=True)
         expression = expression[:, sort_idx]
