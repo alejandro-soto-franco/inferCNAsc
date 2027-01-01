@@ -1,5 +1,18 @@
 # inferCNAsc
 
+![Rust · Single-cell RNA](https://img.shields.io/badge/Rust-Single--cell%20RNA-26675f?style=flat-square)
+
+Infer candidate copy number changes from single-cell RNA sequencing data. The Rust code smooths expression within each chromosome and groups consecutive gene calls into regions for each cell. The Python interface reads AnnData and handles annotation and plotting.
+
+[Installation](#installation) · [Python](#python) · [Benchmarks](#benchmarks)
+
+<img src="docs/readme/example.png" alt="One Ryzen laptop run took 0.032 s for the direct call, 0.111 s for the wrapper, 0.547 s for NumPy and 1.134 s for infercnvpy." width="610">
+
+One local run per implementation on 184 cells and 10,338 genes. The wrapper includes data preparation. The infercnvpy algorithm differs from the other three. [Figure source](docs/readme/example.tex)
+
+<details>
+<summary>Packages, documentation and build status</summary>
+
 [![crates.io](https://img.shields.io/crates/v/infercnasc.svg)](https://crates.io/crates/infercnasc)
 [![docs.rs](https://docs.rs/infercnasc/badge.svg)](https://docs.rs/infercnasc)
 [![PyPI](https://img.shields.io/pypi/v/infercnasc.svg)](https://pypi.org/project/infercnasc/)
@@ -7,14 +20,7 @@
 [![CI](https://github.com/alejandro-soto-franco/inferCNAsc/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/inferCNAsc/actions)
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](Cargo.toml)
 
-Copy number alteration (CNA) inference from single-cell RNA-seq data. A Rust
-core with optional Python bindings through PyO3.
-
-The pipeline is a chromosome-aware sliding-window smoother, per-gene z-score
-thresholding, and a parallel run-length merge that assembles per-cell CNA
-regions. The Rust core runs over genes (smoothing, z-scoring) and over cells
-(region assembly) in parallel with `rayon`. The Python layer adapts AnnData,
-looks up Ensembl annotations, evaluates results and plots them.
+</details>
 
 ## Installation
 

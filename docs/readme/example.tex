@@ -1,0 +1,53 @@
+% pdflatex example.tex
+% pdftocairo -png -singlefile -scale-to 1480 example.pdf example
+\documentclass[11pt,border=7pt]{standalone}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ResearchBlue}{HTML}{2F5D9E}
+\definecolor{ResearchOrange}{HTML}{C0662B}
+\definecolor{ResearchGreen}{HTML}{3C8D5A}
+\definecolor{ResearchRed}{HTML}{A8322D}
+\definecolor{ResearchGrid}{HTML}{E5E7EA}
+\newcommand{\ResearchFigureFont}{\fontencoding{OT1}\fontfamily{cmr}\selectfont}
+\pgfplotsset{
+  research axis/.style={
+    scale only axis,
+    axis line style={black},
+    axis x line*=bottom,
+    axis y line*=left,
+    tick style={black},
+    tick align=outside,
+    xmajorgrids,
+    grid style={ResearchGrid},
+    tick label style={font=\ResearchFigureFont\footnotesize, text=black},
+    label style={font=\ResearchFigureFont\small, text=black},
+    every axis plot/.append style={line width=0.9pt}
+  }
+}
+
+\usetikzlibrary{arrows.meta,calc}
+\colorlet{b}{ResearchBlue}
+\colorlet{o}{ResearchOrange}
+\colorlet{g}{ResearchGrid}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,>=Stealth,line cap=round,line join=round]
+\path[use as bounding box] (0,0) rectangle (264,176);
+\node[font=\bfseries] at (132,166) {Elapsed time on the Tirosh data};
+
+\draw[->] (92,34)--(254,34);
+\foreach \x/\t in {92/0,157/.5,222/1}{
+ \draw[g] (\x,35)--(\x,149);\draw (\x,31)--(\x,35);
+ \node[below] at (\x,30){$\t$};}
+\node at (47,17){Seconds};
+\foreach \i/\lbl/\v/\col in {0/{Rust FFI}/0.032/b,1/{Python API}/0.111/b,2/{NumPy}/0.547/o,3/{infercnvpy}/1.134/o}{
+ \pgfmathsetmacro{\yy}{137-28*\i}
+ \node[left] at (89,\yy){\lbl};
+ \draw[\col,line width=2pt] (92,\yy)--(92+130*\v,\yy);
+ \ifnum\i<2 \fill[\col] (92+130*\v,\yy) circle(3pt);
+ \else \fill[\col] (89+130*\v,\yy-3) rectangle ++(6,6);\fi
+ \ifnum\i=3 \node[above] at (92+130*\v,\yy+4){$\v$};
+ \else \node[right] at (97+130*\v,\yy){$\v$};\fi}
+
+\end{tikzpicture}
+\end{document}
